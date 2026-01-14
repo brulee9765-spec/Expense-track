@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant - Menu & Billing</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍽️ Restaurant Menu & Billing System</h1>
+            <nav class="main-nav">
+                <button class="nav-btn active" data-section="menu">Menu</button>
+                <button class="nav-btn" data-section="cart">Cart</button>
+                <button class="nav-btn" data-section="manage">Manage Menu</button>
+                <button class="nav-btn" data-section="sales">Sales Report</button>
+            </nav>
+        </header>
+
+        <!-- Menu Display Section -->
+        <section id="menu-section" class="content-section active">
+            <h2>Our Menu</h2>
+            <div id="menu-grid" class="menu-grid">
+                <!-- Menu items will be dynamically loaded here -->
+            </div>
+        </section>
+
+        <!-- Cart & Billing Section -->
+        <section id="cart-section" class="content-section">
+            <h2>Your Cart</h2>
+            <div class="cart-container">
+                <div id="cart-items" class="cart-items">
+                    <p class="empty-cart">Your cart is empty</p>
+                </div>
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">₹0</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax (5%):</span>
+                        <span id="tax">₹0</span>
+                    </div>
+                    <div class="summary-row total-row">
+                        <span>Total:</span>
+                        <span id="total">₹0</span>
+                    </div>
+                    <div class="cart-actions">
+                        <button id="clear-cart-btn" class="btn btn-secondary">Clear Cart</button>
+                        <button id="pay-now-btn" class="btn btn-primary" disabled>Pay Now</button>
+                        <button id="print-bill-btn" class="btn btn-secondary" disabled>Print Bill</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Menu Management Section (CRUD) -->
+        <section id="manage-section" class="content-section">
+            <h2>Manage Menu</h2>
+            <div class="manage-container">
+                <div class="manage-form-container">
+                    <h3 id="form-title">Add New Menu Item</h3>
+                    <form id="menu-form">
+                        <input type="hidden" id="item-id">
+                        <div class="form-group">
+                            <label for="item-name">Item Name:</label>
+                            <input type="text" id="item-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="item-price">Price (₹):</label>
+                            <input type="number" id="item-price" min="0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="item-image">Image URL:</label>
+                            <input type="text" id="item-image" placeholder="Enter image URL or use default">
+                        </div>
+                        <div class="form-group">
+                            <label for="item-description">Description:</label>
+                            <textarea id="item-description" rows="3"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="submit-btn">Add Item</button>
+                            <button type="button" class="btn btn-secondary" id="cancel-btn" style="display: none;">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="manage-list-container">
+                    <h3>Menu Items</h3>
+                    <div id="manage-menu-list" class="manage-menu-list">
+                        <!-- Menu items for management will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sales Report Section -->
+        <section id="sales-section" class="content-section">
+            <h2>Monthly Sales Report</h2>
+            <div class="sales-container">
+                <div class="sales-filters">
+                    <div class="filter-group">
+                        <label for="sales-month">Month:</label>
+                        <select id="sales-month">
+                            <!-- Options will be populated dynamically -->
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="sales-year">Year:</label>
+                        <select id="sales-year">
+                            <!-- Options will be populated dynamically -->
+                        </select>
+                    </div>
+                    <button id="filter-sales-btn" class="btn btn-primary">Filter</button>
+                    <button id="all-sales-btn" class="btn btn-secondary">Show All</button>
+                </div>
+                <div class="sales-stats">
+                    <div class="stat-card">
+                        <h3>Total Sales</h3>
+                        <p id="total-sales">₹0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Number of Orders</h3>
+                        <p id="total-orders">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Average Order Value</h3>
+                        <p id="avg-order">₹0</p>
+                    </div>
+                </div>
+                <div class="sales-details">
+                    <h3>Item-wise Sales</h3>
+                    <div id="item-sales-breakdown" class="item-breakdown">
+                        <!-- Item breakdown will be loaded here -->
+                    </div>
+                </div>
+                <div class="sales-orders">
+                    <h3>Order History</h3>
+                    <div id="orders-list" class="orders-list">
+                        <!-- Orders will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div id="qr-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Payment QR Code</h2>
+            <div id="qr-code-container"></div>
+            <div id="qr-order-details" class="qr-order-details"></div>
+            <p class="qr-instructions">Scan this QR code to complete payment</p>
+        </div>
+    </div>
+
+    <!-- Print Bill Section (hidden, shown only when printing) -->
+    <div id="print-bill" class="print-bill">
+        <div class="bill-header">
+            <h2>RESTAURANT BILL</h2>
+            <p id="bill-date"></p>
+            <p id="bill-order-id"></p>
+        </div>
+        <div class="bill-items">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Qty</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="bill-items-body">
+                </tbody>
+            </table>
+        </div>
+        <div class="bill-summary">
+            <div class="bill-row">
+                <span>Subtotal:</span>
+                <span id="bill-subtotal"></span>
+            </div>
+            <div class="bill-row">
+                <span>Tax (5%):</span>
+                <span id="bill-tax"></span>
+            </div>
+            <div class="bill-row total">
+                <span>Total:</span>
+                <span id="bill-total"></span>
+            </div>
+        </div>
+        <div class="bill-footer">
+            <p>Thank you for dining with us!</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
